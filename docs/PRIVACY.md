@@ -23,13 +23,15 @@ The app has no analytics, no advertising and no crash reporting service. It does
 - The login data is not included in Android backups or device transfers.
 - The app keeps the last server address and the app settings after you log out, so the login screen can fill in the server.
 - Images from your server are cached on the device to load faster.
+- When you sync an offline copy, the app keeps a copy of your collections, items, their data, tags and images in the app's private storage. The app uses the copy when it cannot reach your server. The copy is not encrypted by the app, but other apps cannot read it.
+- The offline copy is not included in Android backups or device transfers. The app deletes it when you log out, and you can delete it in the profile screen.
 
 To remove all of this data, log out and uninstall the app, or clear the app data in the Android settings.
 
 ## Permissions
 
 - Internet access: to connect to your Koillection server.
-- Network state: the image loader checks for a connection before it loads images.
+- Network state: the image loader checks for a connection before it loads images, and the app uses the offline copy when there is no connection. The offline sync waits for a network (for the daily sync, an unmetered network such as Wi-Fi).
 - Fingerprint or screen lock: only when "Unlock with fingerprint" is on.
 
 ## Children
