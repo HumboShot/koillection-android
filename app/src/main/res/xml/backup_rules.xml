@@ -1,6 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- Used on Android 11 and lower. The login data is encrypted with a Keystore key that is
-     never backed up, so a restored copy cannot be read. -->
+     never backed up, so a restored copy cannot be read. The offline copy stays out of backups too. -->
 <full-backup-content>
     <exclude domain="sharedpref" path="koillection_auth.xml" />
+    <exclude domain="database" path="offline.db" />
+    <exclude domain="database" path="offline.db-wal" />
+    <exclude domain="database" path="offline.db-shm" />
+    <exclude domain="file" path="offline_images/" />
 </full-backup-content>

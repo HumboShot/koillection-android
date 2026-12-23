@@ -13,6 +13,8 @@ import coil.memory.MemoryCache
 import coil.util.DebugLogger
 import com.humboshot.koillection.api.core.ApiClient
 import com.humboshot.koillection.auth.AuthStore
+import com.humboshot.koillection.offline.OfflineImages
+import com.humboshot.koillection.offline.OfflineSettings
 import kotlin.concurrent.thread
 
 class MainApplication : Application(), ImageLoaderFactory {
@@ -32,7 +34,11 @@ class MainApplication : Application(), ImageLoaderFactory {
 
     override fun onCreate() {
         super.onCreate()
-        thread(name = "auth-load") { AuthStore.load() }
+        thread(name = "auth-load") {
+            AuthStore.load()
+            OfflineSettings.load()
+            OfflineImages.init(this)
+        }
     }
 
     override fun newImageLoader(): ImageLoader {

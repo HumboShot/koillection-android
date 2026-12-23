@@ -26,6 +26,7 @@ import com.humboshot.koillection.destinations.InventoryDetail
 import com.humboshot.koillection.destinations.InventoryList
 import com.humboshot.koillection.destinations.ItemDetail
 import com.humboshot.koillection.destinations.ItemForm
+import com.humboshot.koillection.destinations.ItemSearch
 import com.humboshot.koillection.destinations.LoanList
 import com.humboshot.koillection.destinations.MainCollection
 import com.humboshot.koillection.destinations.PhotoForm
@@ -71,6 +72,7 @@ import com.humboshot.koillection.ui.item.ItemFormScreen
 import com.humboshot.koillection.ui.item.ItemScreen
 import com.humboshot.koillection.ui.item.ItemViewModel
 import com.humboshot.koillection.ui.loan.LoanListScreen
+import com.humboshot.koillection.ui.search.ItemSearchScreen
 import com.humboshot.koillection.ui.loan.LoanListViewModel
 import com.humboshot.koillection.ui.statistics.StatisticsScreen
 import com.humboshot.koillection.ui.statistics.visibleStatistics
@@ -120,6 +122,7 @@ fun AppNavHost(
             CollectionScreen(
                 onCollectionClick = openCollection,
                 onAddCollection = { navHostController.navigateDown(CollectionForm.createRoute()) },
+                onSearch = { navHostController.navigateDown(ItemSearch.createRoute()) },
                 viewModel = viewModel
             )
         }
@@ -151,6 +154,9 @@ fun AppNavHost(
                 onLoansChanged = { navHostController.markPreviousForRefresh() },
                 viewModel = viewModel
             )
+        }
+        composable(route = ItemSearch.route, arguments = ItemSearch.arguments) {
+            ItemSearchScreen(onItemClick = openItem)
         }
         composable(route = TagList.route, arguments = TagList.arguments) { entry ->
             val viewModel: TagListViewModel = viewModel()

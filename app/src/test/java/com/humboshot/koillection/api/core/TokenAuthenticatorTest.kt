@@ -24,6 +24,7 @@ class TokenAuthenticatorTest {
         override val username: String = "user"
         override var password: String? = "secret"
         override var token: String? = "old"
+        override var isPasswordLocked: Boolean = false
         var signedOut = false
 
         override fun updateToken(token: String) {
@@ -77,6 +78,19 @@ class TokenAuthenticatorTest {
 
         assertEquals(401, get())
         assertTrue(session.signedOut)
+        assertEquals(1, server.requestCount)
+    }
+
+    @Test
+    fun unauthorized_withLockedPassword_keepsSession() {
+        // For example a background sync before the user unlocks the app with the fingerprint.
+        session.password = null
+        session.isPasswordLocked = true
+        server.enqueue(MockResponse().setResponseCode(401))
+
+        assertEquals(401, get())
+        assertFalse(session.signedOut)
+        assertEquals("old", session.token)
         assertEquals(1, server.requestCount)
     }
 

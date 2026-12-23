@@ -42,6 +42,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.humboshot.koillection.offline.OfflineMode
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.humboshot.koillection.data.item.Item
 import com.humboshot.koillection.data.tag.Tag
@@ -61,6 +62,7 @@ fun TagDetailScreen(
     viewModel: TagDetailViewModel = viewModel()
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
+    val offline by OfflineMode.isOffline.collectAsStateWithLifecycle()
     val gridState = rememberLazyGridState()
     var confirmDelete by remember { mutableStateOf(false) }
 
@@ -68,7 +70,7 @@ fun TagDetailScreen(
         if (state.isDeleted) onDeleted()
     }
 
-    state.tag?.let { tag ->
+    state.tag?.takeIf { !offline }?.let { tag ->
         TopBarActions {
             IconButton(onClick = { onEdit(tag) }) {
                 Icon(Icons.Default.Edit, contentDescription = "Edit tag")
@@ -156,6 +158,7 @@ private fun TagHeader(tag: Tag, category: TagCategory?, itemCount: Int) {
             if (tag.image != null || tag.imageSmallThumbnail != null) {
                 KoillectionImage(
                     path = tag.image ?: tag.imageSmallThumbnail,
+                    offlineFallbackPath = tag.imageSmallThumbnail,
                     contentDescription = tag.label,
                     modifier = Modifier
                         .size(96.dp)

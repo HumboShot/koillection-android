@@ -17,7 +17,8 @@ object ApiClient {
     private var retrofit: Retrofit? = null
     private var retrofitDomain: String? = null
 
-    private val moshi = Moshi.Builder()
+    /** Also writes and reads the JSON of the offline copy. */
+    val moshi: Moshi = Moshi.Builder()
         .add(Date::class.java, Rfc3339DateJsonAdapter().nullSafe())
         .addLast(KotlinJsonAdapterFactory())
         .build()

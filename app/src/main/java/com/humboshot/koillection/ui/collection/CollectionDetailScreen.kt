@@ -41,6 +41,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.humboshot.koillection.offline.OfflineMode
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.humboshot.koillection.data.collection.KCollection
 import com.humboshot.koillection.data.item.Item
@@ -66,6 +67,7 @@ fun CollectionDetailScreen(
     viewModel: CollectionDetailViewModel = viewModel()
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
+    val offline by OfflineMode.isOffline.collectAsStateWithLifecycle()
     val sortOrder by SortSettings.order.collectAsStateWithLifecycle()
     val children = remember(state.children, sortOrder) { sortOrder.sort(state.children, { it.title }, { it.createdAt }) }
     val items = remember(state.items, sortOrder) { sortOrder.sort(state.items, { it.name }, { it.createdAt }) }
@@ -84,10 +86,12 @@ fun CollectionDetailScreen(
                 SortSettings.setOrder(order)
                 scope.launch { gridState.scrollToItem(0) }
             })
-            IconButton(onClick = { menuOpen = true }) {
-                Icon(Icons.Default.MoreVert, contentDescription = "More actions")
+            if (!offline) {
+                IconButton(onClick = { menuOpen = true }) {
+                    Icon(Icons.Default.MoreVert, contentDescription = "More actions")
+                }
             }
-            DropdownMenu(expanded = menuOpen, onDismissRequest = { menuOpen = false }) {
+            DropdownMenu(expanded = menuOpen && !offline, onDismissRequest = { menuOpen = false }) {
                 DropdownMenuItem(
                     text = { Text("New sub-collection") },
                     onClick = {
@@ -169,7 +173,7 @@ fun CollectionDetailScreen(
             }
         }
 
-        state.collection?.let { collection ->
+        state.collection?.takeIf { !offline }?.let { collection ->
             FloatingActionButton(
                 onClick = { onAddItem(collection.id) },
                 modifier = Modifier

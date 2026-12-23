@@ -2,6 +2,7 @@ package com.humboshot.koillection
 
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.consumeWindowInsets
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
@@ -35,6 +36,8 @@ import com.humboshot.koillection.destinations.Profile
 import com.humboshot.koillection.data.user.enabledFeatures
 import com.humboshot.koillection.destinations.breadcrumb
 import com.humboshot.koillection.destinations.rootRoutes
+import com.humboshot.koillection.offline.OfflineStore
+import com.humboshot.koillection.offline.deleteOfflineCopyAfterLogout
 import com.humboshot.koillection.theme.KoillectionTheme
 import com.humboshot.koillection.ui.common.LocalTopBarActions
 import com.humboshot.koillection.ui.common.ScreenshotMode
@@ -45,6 +48,7 @@ import com.humboshot.koillection.ui.navigation.SessionViewModel
 import com.humboshot.koillection.ui.navigation.drawerEntries
 import com.humboshot.koillection.ui.navigation.Breadcrumb
 import com.humboshot.koillection.ui.login.UnlockScreen
+import com.humboshot.koillection.ui.offline.OfflineBanner
 import kotlinx.coroutines.launch
 import okhttp3.HttpUrl.Companion.toHttpUrlOrNull
 
@@ -59,7 +63,14 @@ fun KoillectionApp(
     val context = LocalContext.current
 
     LaunchedEffect(isAuthenticated) {
-        if (isAuthenticated == false) context.clearImageCache()
+        when (isAuthenticated) {
+            false -> {
+                context.clearImageCache()
+                deleteOfflineCopyAfterLogout(context)
+            }
+            true -> OfflineStore.refreshInfo()
+            null -> Unit
+        }
     }
 
     // The saved login loads on a background thread at start. Show only the window background until then.
@@ -140,13 +151,16 @@ fun KoillectionApp(
                 }
             ) { innerPadding ->
                 CompositionLocalProvider(LocalTopBarActions provides topBarActions) {
-                    AppNavHost(
-                        navHostController,
-                        appState,
-                        user?.enabledFeatures(),
-                        user,
-                        Modifier.padding(innerPadding).consumeWindowInsets(innerPadding)
-                    )
+                    Column(Modifier.padding(innerPadding).consumeWindowInsets(innerPadding)) {
+                        OfflineBanner()
+                        AppNavHost(
+                            navHostController,
+                            appState,
+                            user?.enabledFeatures(),
+                            user,
+                            Modifier.weight(1f)
+                        )
+                    }
                 }
             }
         }

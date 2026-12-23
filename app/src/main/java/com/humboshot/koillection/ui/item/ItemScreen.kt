@@ -42,6 +42,9 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.humboshot.koillection.offline.OfflineMode
+import com.humboshot.koillection.offline.OfflineStore
+import com.humboshot.koillection.offline.SyncMode
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.humboshot.koillection.data.item.Item
 import com.humboshot.koillection.data.loan.Loan
@@ -62,6 +65,9 @@ fun ItemScreen(
     viewModel: ItemViewModel = viewModel()
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
+    val offline by OfflineMode.isOffline.collectAsStateWithLifecycle()
+    val offlineInfo by OfflineStore.info.collectAsStateWithLifecycle()
+    val showsLightCopy = offline && offlineInfo?.mode == SyncMode.LIGHT
     var fullScreenImage by remember { mutableStateOf<String?>(null) }
     var confirmDelete by remember { mutableStateOf(false) }
     var loanToDelete by remember { mutableStateOf<Loan?>(null) }
@@ -74,7 +80,7 @@ fun ItemScreen(
         if (state.isDeleted) onDeleted()
     }
 
-    state.item?.let { item ->
+    state.item?.takeIf { !offline }?.let { item ->
         TopBarActions {
             IconButton(onClick = { onEdit(item) }) {
                 Icon(Icons.Default.Edit, contentDescription = "Edit item")
@@ -104,12 +110,17 @@ fun ItemScreen(
                 val largeImage = item.imageLargeThumbnail ?: item.image
                 KoillectionImage(
                     path = largeImage,
+                    offlineFallbackPath = item.imageSmallThumbnail ?: item.image,
                     contentDescription = item.name,
                     contentScale = ContentScale.Fit,
                     modifier = Modifier
                         .fillMaxWidth()
                         .aspectRatio(1f)
-                        .clickable(enabled = item.image != null) { fullScreenImage = item.image }
+                        // The offline copy has no original images, so the full screen shows the large one.
+                        // A light copy has only a small image.
+                        .clickable(enabled = item.image != null && !showsLightCopy) {
+                            fullScreenImage = if (offline) largeImage else item.image
+                        }
                 )
             }
 
@@ -123,6 +134,18 @@ fun ItemScreen(
                             color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
                     }
+                }
+            }
+
+            if (showsLightCopy) {
+                item {
+                    Text(
+                        text = "The light offline copy has only the name and a small image. " +
+                            "Use a full copy to see all data without internet.",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        modifier = Modifier.padding(horizontal = 16.dp)
+                    )
                 }
             }
 
@@ -145,7 +168,8 @@ fun ItemScreen(
                 }
             }
 
-            if (showLoans) {
+            // The offline copy has no loans.
+            if (showLoans && !offline) {
                 item { LoansHeader(onLend = viewModel::openLendDialog) }
                 if (state.loans.isEmpty()) {
                     item {

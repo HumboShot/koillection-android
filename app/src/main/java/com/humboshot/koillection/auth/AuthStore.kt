@@ -72,6 +72,7 @@ object AuthStore : Session {
     override val username: String? get() = current()?.username
     override val password: String? get() = current()?.password
     override val token: String? get() = current()?.token
+    override val isPasswordLocked: Boolean get() = _isLocked.value
 
     /** The server of the last login, for the login screen. A server address is not secret. */
     val lastServer: String? get() = settings.getString(KEY_LAST_SERVER, null)
@@ -87,9 +88,14 @@ object AuthStore : Session {
         return stored
     }
 
+    /**
+     * Reads the saved login. The keys work only while the device is unlocked. The offline sync can start the
+     * app in the background while the device is locked. Then this reads nothing and tries again at the next call.
+     */
     @Synchronized
     fun load() {
         if (loaded) return
+        if (keyguard.isDeviceLocked && prefs.contains(KEY_TOKEN)) return
         removeLegacyStorage()
         migrateLegacyKey()
         stored = readStored()

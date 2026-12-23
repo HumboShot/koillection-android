@@ -8,6 +8,9 @@ interface Session {
     val password: String?
     val token: String?
 
+    /** True while the saved password waits for the fingerprint or the screen lock. Then [password] is null. */
+    val isPasswordLocked: Boolean get() = false
+
     fun updateToken(token: String)
 
     fun signOut()

@@ -30,8 +30,10 @@ class TokenAuthenticator(
             val serverUrl = session.serverUrl ?: return null
             val username = session.username ?: return null
             // Without a screen lock the app does not save the password, so the user must log in again.
+            // A locked password is still saved, for example during a background sync before the user unlocks the app.
+            // Then only this request fails.
             val password = session.password ?: run {
-                session.signOut()
+                if (!session.isPasswordLocked) session.signOut()
                 return null
             }
 

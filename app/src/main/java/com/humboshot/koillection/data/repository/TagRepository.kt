@@ -7,6 +7,8 @@ import com.humboshot.koillection.data.tag.Tag
 import com.humboshot.koillection.data.tag.TagCategory
 import com.humboshot.koillection.data.tag.TagCategoryWrite
 import com.humboshot.koillection.data.tag.TagWrite
+import com.humboshot.koillection.offline.OfflineStore
+import com.humboshot.koillection.offline.withOfflineFallback
 import okhttp3.MultipartBody
 
 object TagRepository {
@@ -14,13 +16,24 @@ object TagRepository {
         get() = ApiClient.getInstance().create(TagService::class.java)
 
     suspend fun getTags(): Result<List<Tag>> =
-        getAllPages { page -> service.getTags(page) }
-            .map { tags -> tags.sortedBy { it.label.lowercase() } }
+        withOfflineFallback(offline = { OfflineStore.tags() }) {
+            getAllPages { page -> service.getTags(page) }
+                .map { tags -> tags.sortedBy { it.label.lowercase() } }
+        }
 
-    suspend fun getTag(id: String): Result<Tag> = service.getTag(id)
+    suspend fun getTag(id: String): Result<Tag> =
+        withOfflineFallback(offline = { OfflineStore.tag(id) }) { service.getTag(id) }
 
+    /** The offline copy gives all items on page 1. */
     suspend fun getTagItems(id: String, page: Int): Result<Page<Item>> =
-        service.getTagItems(id, page).map { it.toPage() }
+        withOfflineFallback(
+            offline = {
+                if (page == 1) OfflineStore.tagItems(id)?.let { Page(it, hasNext = false, totalItems = it.size) }
+                else Page(emptyList(), hasNext = false)
+            }
+        ) {
+            service.getTagItems(id, page).map { it.toPage() }
+        }
 
     suspend fun createTag(tag: TagWrite): Result<Tag> = service.createTag(tag)
 
@@ -31,10 +44,13 @@ object TagRepository {
     suspend fun uploadImage(id: String, file: MultipartBody.Part): Result<Tag> = service.uploadImage(id, file)
 
     suspend fun getCategories(): Result<List<TagCategory>> =
-        getAllPages { page -> service.getCategories(page) }
-            .map { categories -> categories.sortedBy { it.label.lowercase() } }
+        withOfflineFallback(offline = { OfflineStore.categories() }) {
+            getAllPages { page -> service.getCategories(page) }
+                .map { categories -> categories.sortedBy { it.label.lowercase() } }
+        }
 
-    suspend fun getCategory(id: String): Result<TagCategory> = service.getCategory(id)
+    suspend fun getCategory(id: String): Result<TagCategory> =
+        withOfflineFallback(offline = { OfflineStore.category(id) }) { service.getCategory(id) }
 
     suspend fun createCategory(category: TagCategoryWrite): Result<TagCategory> = service.createCategory(category)
 

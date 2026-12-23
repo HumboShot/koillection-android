@@ -36,6 +36,7 @@ import com.humboshot.koillection.auth.AuthStore
 import com.humboshot.koillection.data.user.User
 import com.humboshot.koillection.ui.common.KoillectionImage
 import com.humboshot.koillection.ui.common.ScreenshotMode
+import com.humboshot.koillection.ui.offline.OfflineSection
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import java.util.Locale
@@ -110,6 +111,10 @@ fun ProfileScreen(
                 )
             }
         }
+
+        HorizontalDivider()
+
+        OfflineSection()
 
         HorizontalDivider()
 

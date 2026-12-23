@@ -82,6 +82,19 @@ object ItemDetail : AppDestination {
     fun createRoute(id: String, title: String): String = "item/$id?$TITLE_ARG=${Uri.encode(title)}"
 }
 
+object ItemSearch : AppDestination {
+    override val icon: ImageVector = Icons.AutoMirrored.Filled.List
+    override val route: String = "item_search?$TITLE_ARG={$TITLE_ARG}&$TRAIL_ARG={$TRAIL_ARG}"
+    override val title: String = "Search items"
+
+    val arguments: List<NamedNavArgument> = listOf(
+        navArgument(TITLE_ARG) { type = NavType.StringType; defaultValue = title },
+        trailArgument,
+    )
+
+    fun createRoute(): String = "item_search?$TITLE_ARG=${Uri.encode(title)}"
+}
+
 object ItemForm : AppDestination {
     const val ITEM_ID_ARG = "itemId"
     const val COLLECTION_ID_ARG = "collectionId"

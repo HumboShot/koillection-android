@@ -31,6 +31,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.humboshot.koillection.offline.OfflineMode
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.humboshot.koillection.data.tag.Tag
 import com.humboshot.koillection.data.tag.TagCategory
@@ -48,6 +49,7 @@ fun TagListScreen(
     viewModel: TagListViewModel = viewModel()
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
+    val offline by OfflineMode.isOffline.collectAsStateWithLifecycle()
 
     TopBarActions {
         IconButton(onClick = onCategories) {
@@ -91,13 +93,15 @@ fun TagListScreen(
             }
         }
 
-        FloatingActionButton(
-            onClick = onAdd,
-            modifier = Modifier
-                .align(Alignment.BottomEnd)
-                .padding(16.dp)
-        ) {
-            Icon(Icons.Default.Add, contentDescription = "Add tag")
+        if (!offline) {
+            FloatingActionButton(
+                onClick = onAdd,
+                modifier = Modifier
+                    .align(Alignment.BottomEnd)
+                    .padding(16.dp)
+            ) {
+                Icon(Icons.Default.Add, contentDescription = "Add tag")
+            }
         }
     }
 }

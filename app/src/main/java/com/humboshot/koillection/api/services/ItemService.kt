@@ -18,6 +18,10 @@ import retrofit2.http.Path
 import retrofit2.http.Query
 
 interface ItemService {
+    /** All items of the user. With [name], only the items whose name contains it. */
+    @GET("/api/items")
+    suspend fun getItems(@Query("page") page: Int = 1, @Query("name") name: String? = null): Result<HydraCollection<Item>>
+
     @GET("/api/items/{id}")
     suspend fun getItem(@Path("id") id: String): Result<Item>
 

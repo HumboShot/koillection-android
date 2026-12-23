@@ -28,5 +28,11 @@ data class Datum(
     @Json(name = "video")
     val video: String?,
     @Json(name = "originalFilename")
-    val originalFilename: String?
+    val originalFilename: String?,
+    /** The IRI of the item that has this datum. The offline sync uses it. */
+    @Json(name = "item")
+    val item: String? = null,
+    /** The IRI of the collection that has this datum. The offline sync uses it. */
+    @Json(name = "collection")
+    val collection: String? = null,
 )
