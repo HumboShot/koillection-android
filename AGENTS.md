@@ -16,7 +16,8 @@ Run this before each commit. All tests must pass, and lint must have 0 errors.
 
 ## Commits and releases
 
-- Each push to `main` uploads a signed build to the internal testing track (`.github/workflows/android.yml`).
+- Each push to `main` or `beta` uploads a signed build to the internal testing track (`.github/workflows/android.yml`).
+  - Push a feature branch to `beta` to test it on a phone before the merge to `main`. Pushes to other branches upload nothing.
 - The Google Play release notes are the commit titles of the push (`.github/scripts/release_notes.py`). Testers read them.
   - Write the title of a commit that changes the app for its users, for example "Sort collections and items".
   - Start the title of an internal commit with a tag in square brackets, for example `[ci]`, `[docs]`, `[build]` or `[test]`. These commits are left out of the release notes.

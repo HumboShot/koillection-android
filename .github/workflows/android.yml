@@ -2,7 +2,7 @@ name: Android
 
 on:
   push:
-    branches: [main]
+    branches: [main, beta]
   pull_request:
   workflow_dispatch:
 
@@ -28,9 +28,9 @@ jobs:
         run: ./gradlew testDebugUnitTest lintDebug --console=plain
 
   publish:
-    # Only commits on main go to Google Play. Pull requests only run the check.
+    # Only commits on main and beta go to Google Play. Pull requests only run the check.
     needs: check
-    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+    if: github.event_name != 'pull_request' && (github.ref == 'refs/heads/main' || github.ref == 'refs/heads/beta')
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7

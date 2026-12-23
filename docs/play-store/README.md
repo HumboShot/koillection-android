@@ -125,7 +125,8 @@ Personal developer accounts made after 13 November 2023 must run a closed test w
 The workflow `.github/workflows/android.yml` runs on GitHub Actions:
 
 - On each pull request: unit tests and lint.
-- On each commit on `main`: the same checks, then a signed app bundle goes to the **internal testing** track.
+- On each push to `main` or `beta`: the same checks, then a signed app bundle goes to the **internal testing** track.
+- Use `beta` to test a feature on a phone before the merge to `main`. All internal testers get these builds.
 - The release notes ("What's new") list the titles of the commits in the push, up to Google Play's 500 characters. Write commit titles for users, for example "Sort collections and items". Commits whose title starts with a tag in square brackets, for example `[ci]` or `[docs]`, are left out. When no commit is left, the note says "Small improvements." The notes are in English (`en-US`). If the default language of your store listing is different, set the `PLAY_NOTES_LANGUAGE` variable, for example to `en-GB`.
 
 Each upload gets a build number of 100 + the run number (101, 102, ...). It is the `versionCode`, the version name that users see, and the release name in the Play Console. The offset keeps it above the versions that you uploaded by hand. Do not upload builds by hand anymore.
@@ -168,5 +169,5 @@ Each upload gets a build number of 100 + the run number (101, 102, ...). It is t
 
 ### Security
 
-- The secrets are only used in the `publish` job, which runs only for commits on `main`. Pull requests from forks do not get the secrets.
+- The secrets are only used in the `publish` job, which runs only for commits on `main` and `beta`. Pull requests from forks do not get the secrets.
 - The job deletes the key file at the end.
